@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TONScope — Explore the Telegram & TON ecosystem</title>
+<meta name="description" content="Live TON prices and ecosystem tokens, a Telegram username explorer, practical TON and Telegram tools, and plain-English guides — all in your browser, no keys, no sign-up.">
+<meta name="theme-color" content="#2AABEE">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="TONScope">
+<meta property="og:description" content="Explore the Telegram & TON ecosystem — live data, username ideas, tools and guides.">
+<meta property="og:image" content="banner.png">
+<style>
+  :root { --bg:#0e1621; --card:#17212b; --line:#242f3d; --text:#ffffff; --muted:#7f91a4; --acc:#2AABEE; --acc2:#229ED9; --good:#4caf7d; --bad:#e05d5d; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:680px; margin:0 auto; padding:28px 18px 48px; }
+  h1 { font-size:40px; margin:6px 0 4px; letter-spacing:-.5px; }
+  h1 .scope { color:var(--acc); }
+  .tag { color:var(--muted); font-size:17px; line-height:1.5; margin:0 0 22px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; margin-top:18px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; align-items:center; }
+  button { background:var(--acc2); color:#fff; border:0; border-radius:10px; padding:12px 18px; font-size:15px; font-weight:700; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--text); border:1px solid var(--line); font-weight:600; }
+  button.on { background:var(--acc); color:#06283d; }
+  button.small { padding:8px 12px; font-size:13.5px; }
+  button:disabled { opacity:.45; cursor:default; }
+  select, input[type=text], textarea { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:11px 12px; font-size:15px; font-family:inherit; }
+  textarea { width:100%; min-height:84px; resize:vertical; }
+  .tabs { display:flex; gap:8px; margin-top:6px; flex-wrap:wrap; }
+  .tabs button { flex:1 1 30%; background:transparent; color:var(--muted); border:1px solid var(--line); }
+  .tabs button.on { background:var(--acc2); color:#fff; border-color:var(--acc2); }
+  .status { color:var(--muted); font-size:14px; margin-top:10px; min-height:20px; line-height:1.5; }
+  .note { color:var(--muted); font-size:14px; line-height:1.6; }
+  h2 { font-size:19px; margin:0 0 6px; }
+  h3 { font-size:15.5px; margin:18px 0 6px; color:var(--text); }
+  label.lbl { font-size:13.5px; color:var(--muted); display:block; margin-top:10px; }
+  .src { font-size:12.5px; color:var(--muted); margin-top:10px; }
+  .bigprice { font-size:42px; font-weight:800; letter-spacing:-.5px; margin-top:4px; }
+  .statgrid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+  .stat { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .stat .k { font-size:12.5px; color:var(--muted); }
+  .stat .v { font-size:19px; font-weight:700; margin-top:3px; }
+  .up { color:var(--good); } .down { color:var(--bad); }
+  canvas.chart { width:100%; height:180px; display:block; margin-top:14px; background:var(--bg); border:1px solid var(--line); border-radius:12px; }
+  .tokenrow { display:flex; align-items:center; gap:12px; padding:10px 2px; border-bottom:1px solid var(--line); }
+  .tokenrow:last-child { border-bottom:0; }
+  .tokenrow img { width:34px; height:34px; border-radius:50%; background:var(--bg); }
+  .tokenrow .sym { font-weight:700; font-size:15.5px; }
+  .tokenrow .nm { color:var(--muted); font-size:13px; }
+  .tokenrow .pr { margin-left:auto; text-align:right; font-weight:700; font-size:15.5px; }
+  .tokenrow .sub { color:var(--muted); font-size:12.5px; font-weight:400; text-align:right; }
+  .idea { display:flex; align-items:center; gap:10px; padding:10px 2px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .idea:last-child { border-bottom:0; }
+  .idea .nm { font-weight:700; font-size:16px; }
+  .chip { font-size:12.5px; font-weight:700; padding:3px 9px; border-radius:99px; background:var(--bg); border:1px solid var(--line); color:var(--muted); }
+  .chip.hot { color:var(--acc); border-color:var(--acc); }
+  .idea a, .diritem a, .stat a { color:var(--acc); text-decoration:none; font-size:13.5px; font-weight:600; }
+  .out { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:11px 12px; font-size:14px; word-break:break-all; margin-top:8px; display:flex; gap:10px; align-items:flex-start; }
+  .out .val { flex:1; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13.5px; }
+  .out button { flex:none; }
+  .err { color:var(--bad); font-size:14px; margin-top:8px; min-height:20px; }
+  .rule { display:flex; gap:9px; align-items:baseline; padding:5px 0; font-size:14.5px; }
+  .rule .mark { font-weight:800; }
+  .pts { margin-top:8px; }
+  .pts .rule .delta { margin-left:auto; font-weight:700; font-size:13.5px; }
+  .diritem { padding:12px 0; border-bottom:1px solid var(--line); }
+  .diritem:last-child { border-bottom:0; }
+  .diritem .t { font-weight:700; font-size:16px; }
+  .guide { border:1px solid var(--line); border-radius:12px; margin-top:12px; overflow:hidden; }
+  .guide button.ghead { width:100%; text-align:left; background:var(--bg); color:var(--text); border-radius:0; padding:15px 16px; font-size:16px; }
+  .guide .gbody { display:none; padding:4px 16px 14px; }
+  .guide .gbody p { color:#c9d6e2; font-size:14.5px; line-height:1.65; }
+  footer { margin-top:36px; border-top:1px solid var(--line); padding-top:18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>TON<span class="scope">Scope</span></h1>
+  <p class="tag">Explore the Telegram &amp; TON ecosystem. Live prices and tokens, username ideas, practical tools and plain-English guides — right in your browser, no keys and no sign-up.</p>
+
+  <div class="tabs">
+    <button type="button" class="tabbtn on" data-tab="dashboard">📊 Dashboard</button>
+    <button type="button" class="tabbtn" data-tab="tracker">🧭 Tracker</button>
+    <button type="button" class="tabbtn" data-tab="usernames">✨ Usernames</button>
+    <button type="button" class="tabbtn" data-tab="tools">🛠 Tools</button>
+    <button type="button" class="tabbtn" data-tab="learn">📚 Learn</button>
+  </div>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section id="tab-dashboard">
+    <div class="card">
+      <h2>TON at a glance</h2>
+      <div class="bigprice" id="dashPrice">Loading…</div>
+      <div class="statgrid">
+        <div class="stat"><div class="k">Last 24 hours</div><div class="v" id="dash24">—</div></div>
+        <div class="stat"><div class="k">Last 7 days</div><div class="v" id="dash7">—</div></div>
+        <div class="stat"><div class="k">Last 30 days</div><div class="v" id="dash30">—</div></div>
+        <div class="stat"><div class="k">Market cap</div><div class="v" id="dashMcap">—</div></div>
+      </div>
+      <canvas id="dashChart" class="chart" width="640" height="180"></canvas>
+      <p class="status" id="dashRange"></p>
+      <p class="err" id="dashError"></p>
+      <div class="row">
+        <button id="btnDashRetry" type="button" class="ghost" style="display:none">Retry</button>
+        <button id="btnDashRefresh" type="button" class="ghost">Refresh</button>
+      </div>
+      <p class="src" id="dashSource">Price &amp; changes: TonAPI · Market cap &amp; 7-day chart: CoinGecko</p>
+    </div>
+  </section>
+
+  <!-- ============ TRACKER ============ -->
+  <section id="tab-tracker" style="display:none">
+    <div class="card">
+      <h2>Top TON ecosystem tokens</h2>
+      <p class="note">The most-used tokens on TON, priced live from STON.fi — the network's main decentralised exchange. STON.fi's list carries prices only, so no 24-hour change is shown here rather than guessed.</p>
+      <input type="text" id="tokenSearch" placeholder="Search tokens…" style="width:100%;margin-top:12px">
+      <div id="tokenRows"><p class="status">Loading tokens…</p></div>
+      <p class="err" id="trackerError"></p>
+      <div class="row"><button id="btnTrackerRetry" type="button" class="ghost" style="display:none">Retry</button></div>
+      <p class="src" id="trackerSource">Source: STON.fi</p>
+    </div>
+
+    <div class="card">
+      <h2>Watchlist — with 24h stats</h2>
+      <p class="note">Two majors tracked pair-by-pair on DexScreener, which does publish 24-hour change, volume and liquidity.</p>
+      <div id="dexRows"><p class="status">Loading watchlist…</p></div>
+      <p class="src">Source: DexScreener (deepest-liquidity pair per token)</p>
+    </div>
+
+    <div class="card">
+      <h2>Collectibles &amp; marketplaces</h2>
+      <p class="note">A directory, not a price feed. Prices live on the platforms themselves; TONScope doesn't mirror them.</p>
+      <div class="diritem">
+        <div class="t">Fragment</div>
+        <p class="note">The official marketplace for Telegram usernames and anonymous +888 numbers, sold as collectibles on TON.</p>
+        <a href="https://fragment.com" target="_blank" rel="noopener">fragment.com →</a>
+      </div>
+      <div class="diritem">
+        <div class="t">Getgems</div>
+        <p class="note">The main NFT marketplace on TON — where Telegram Gifts and other TON collectibles change hands.</p>
+        <a href="https://getgems.io" target="_blank" rel="noopener">getgems.io →</a>
+      </div>
+      <div class="diritem">
+        <div class="t">TON Diamonds</div>
+        <p class="note">A curated TON NFT marketplace known for glinting “diamond” collectibles and verified collections.</p>
+        <a href="https://ton.diamonds" target="_blank" rel="noopener">ton.diamonds →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ USERNAMES ============ -->
+  <section id="tab-usernames" style="display:none">
+    <div class="card">
+      <h2>Username idea generator</h2>
+      <p class="note">Type a keyword, pick a style, get a dozen format-valid ideas with a quality score for each.</p>
+      <div class="row">
+        <input type="text" id="genKeyword" placeholder="Keyword — e.g. orbit" style="flex:1;min-width:160px">
+        <select id="genStyle">
+          <option value="short">Short</option>
+          <option value="brandable" selected>Brandable</option>
+          <option value="premium">Premium-style</option>
+          <option value="playful">Playful</option>
+        </select>
+        <button id="btnGenerate" type="button">Generate</button>
+      </div>
+      <div id="ideaList"></div>
+      <p class="note" style="margin-top:12px">Availability and prices are only on Fragment — TONScope does not check them live. A name showing on t.me may be a person, a channel, or nobody at all; the Fragment link is the real check for collectible usernames.</p>
+    </div>
+
+    <div class="card">
+      <h2>Username analyser</h2>
+      <p class="note">Score any name from plain, visible heuristics — length, characters, pronounceability. No hidden magic.</p>
+      <div class="row">
+        <input type="text" id="anaInput" placeholder="Type a username — e.g. orbitpay" style="flex:1;min-width:160px">
+        <button id="btnAnalyse" type="button">Analyse</button>
+      </div>
+      <div id="anaResult"></div>
+    </div>
+  </section>
+
+  <!-- ============ TOOLS ============ -->
+  <section id="tab-tools" style="display:none">
+    <div class="card">
+      <h2>TON address converter</h2>
+      <p class="note">Paste any TON address — friendly (<span style="font-family:monospace">EQ…</span> / <span style="font-family:monospace">UQ…</span>) or raw (<span style="font-family:monospace">0:abc…</span>) — and get every form. The checksum is verified, so a mistyped address is caught here instead of on-chain.</p>
+      <input type="text" id="addrInput" placeholder="Paste a TON address…" style="width:100%;margin-top:10px">
+      <p class="err" id="addrError"></p>
+      <div id="addrOut"></div>
+    </div>
+
+    <div class="card">
+      <h2>nanoTON converter</h2>
+      <p class="note">On-chain, TON amounts travel as nanoTON — billionths. 1 TON = 1,000,000,000 nanoTON. Type in either box.</p>
+      <label class="lbl">TON <input type="text" id="nanoTon" placeholder="e.g. 2.5" style="width:100%"></label>
+      <label class="lbl">nanoTON <input type="text" id="nanoNano" placeholder="e.g. 2500000000" style="width:100%"></label>
+      <p class="status" id="nanoUsd"></p>
+    </div>
+
+    <div class="card">
+      <h2>Telegram link builder</h2>
+      <label class="lbl">Username <input type="text" id="linkUser" placeholder="e.g. durov" style="width:100%"></label>
+      <label class="lbl">Post ID (optional — for a channel post) <input type="text" id="linkPost" placeholder="e.g. 123" style="width:100%"></label>
+      <label class="lbl">Share text (optional) <input type="text" id="linkText" placeholder="Prefilled message for the share link" style="width:100%"></label>
+      <div id="linkOut"></div>
+    </div>
+
+    <div class="card">
+      <h2>MarkdownV2 escaper</h2>
+      <p class="note">Building a bot? Telegram's MarkdownV2 parse mode rejects unescaped punctuation. Paste your message, copy the escaped version.</p>
+      <textarea id="mdInput" placeholder="Type a message — e.g. Price: 5.0 TON! (today only)"></textarea>
+      <div id="mdOut"></div>
+    </div>
+
+    <div class="card">
+      <h2>Username format checker</h2>
+      <p class="note">Telegram's own rules for usernames, checked one by one.</p>
+      <input type="text" id="fmtInput" placeholder="Type a username…" style="width:100%;margin-top:8px">
+      <div id="fmtOut"></div>
+    </div>
+  </section>
+
+  <!-- ============ LEARN ============ -->
+  <section id="tab-learn" style="display:none">
+    <div class="card">
+      <h2>Learning hub</h2>
+      <p class="note">Short, plain guides to the Telegram &amp; TON world. No hype, no invented numbers.</p>
+
+      <div class="guide">
+        <button type="button" class="ghead">What is TON?</button>
+        <div class="gbody">
+          <p>TON — The Open Network — is a blockchain that grew out of a project started inside Telegram. When regulators stopped Telegram from launching it directly, the code was open-sourced and an independent community and the TON Foundation carried it forward. Telegram later adopted it as its blockchain partner, which is why TON features keep appearing inside the Telegram app itself.</p>
+          <p>Its native coin — the one priced on this page's dashboard — pays the small fees for transactions and is what most TON apps run on. TON was designed for speed and for very large numbers of users: it splits work across many parallel chains (called sharding) so the network can grow without slowing down. Wallets like Tonkeeper and the wallet built into Telegram hold the coin and the tokens issued on the network, which are called jettons.</p>
+          <p>The practical way to think about it: Telegram is the front door — nearly a billion people already have it installed — and TON is the payment and ownership layer behind that door. Mini apps, games, gifts and marketplaces inside Telegram mostly settle on TON.</p>
+        </div>
+      </div>
+
+      <div class="guide">
+        <button type="button" class="ghead">Fragment usernames, explained</button>
+        <div class="gbody">
+          <p>Every Telegram account, channel and group has a username — the @name people use to find you. Ordinary usernames are free and handed out first-come, first-served inside the app. Fragment is Telegram's official marketplace where certain usernames are instead sold as collectibles: blockchain-backed assets on TON that you truly own, can resell, and can attach to your account, channel or group.</p>
+          <p>Short, clean, dictionary-like names are the prized ones — the same qualities this site's analyser scores: few characters, letters only, easy to say. Fragment runs auctions as well as fixed-price sales, and it also sells anonymous +888 phone numbers that can be used to register a Telegram account without a SIM card.</p>
+          <p>Two cautions. First, owning a collectible username is separate from having an account — you still need Telegram itself. Second, prices on Fragment are simply what buyers and sellers agree on; a high price is not a promise a name will be worth more later. Treat it as a market, not a savings account.</p>
+        </div>
+      </div>
+
+      <div class="guide">
+        <button type="button" class="ghead">Telegram Gifts &amp; collectibles</button>
+        <div class="gbody">
+          <p>Telegram Gifts started as animated stickers you could send to friends for special occasions. Some limited-edition gifts can be “upgraded” into collectibles: unique items recorded on the TON blockchain, each with its own combination of model, backdrop and symbol, which can be displayed on your profile, transferred, or sold.</p>
+          <p>Once a gift becomes a collectible it behaves like any other TON NFT. Marketplaces such as Getgems list them, and prices are set entirely by buyers and sellers — common pieces trade for very little, while rare combinations of popular gifts have sold for far more. Scarcity comes from limited release runs and the random traits assigned at upgrade time.</p>
+          <p>Enjoy them as what they are: playful digital items with a real market attached. If you buy, buy because you like the piece, verify you are on the real marketplace (check the address carefully — fake gift sites are a known scam), and never spend money you are counting on getting back.</p>
+        </div>
+      </div>
+
+      <div class="guide">
+        <button type="button" class="ghead">Mini Apps 101</button>
+        <div class="gbody">
+          <p>A Telegram Mini App is a web app that opens inside Telegram — no separate download, no new password. You meet them as buttons in chats, links in channels, or through bots. Games, shops, tools and entire marketplaces run this way, and because Telegram handles identity, a mini app knows your Telegram account the moment you open it (it should still ask before doing anything sensitive).</p>
+          <p>Many mini apps connect to TON: they can show your wallet balance, let you pay for things, or hand out tokens and collectibles. That convenience is exactly why you should be picky. A mini app is just a website with a Telegram frame around it — anyone can build one, and Telegram does not vouch for them.</p>
+          <p>Good habits: open mini apps from official channels or accounts you already trust, be suspicious of any app that rushes you to connect a wallet or “claim” something urgently, and remember that approving a transaction inside a mini app moves real assets. If an offer only exists inside one app and nowhere else on the internet, that is a warning sign, not a discovery.</p>
+        </div>
+      </div>
+
+      <div class="guide">
+        <button type="button" class="ghead">Wallet safety: seeds, scams and staying safe</button>
+        <div class="gbody">
+          <p>Your wallet's seed phrase — usually 24 words — is the master key to everything in it. Anyone who has those words has your money, from any device, forever. No real support team, admin, airdrop or marketplace will ever ask for them. If a website, bot or “helper” asks you to type your seed phrase, it is a scam, full stop. Type it only into your own wallet app when you are restoring it — and ideally, write it on paper and keep it offline.</p>
+          <p>The common TON and Telegram scams follow a few scripts: fake airdrops that ask you to connect a wallet and approve a draining transaction; lookalike marketplaces with addresses one letter different from the real Fragment or Getgems; “support” accounts that message you first; and offers that need a small payment to unlock a bigger one. Real platforms do not DM you first, and unlocking money by sending money is always a trap.</p>
+          <p>Staying safe is mostly boring habits, which is the point: keep a small “spending” wallet separate from where you keep anything valuable, read every transaction before approving it, bookmark the real sites and use the bookmarks, and slow down whenever a message tries to make you hurry. In crypto, the pause is the protection.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="card">
+    <h2>About the data</h2>
+    <p class="note">TONScope is a static page — there is no server and nothing you type here is sent anywhere except the public price APIs named on each card. Live numbers come from TonAPI, CoinGecko, STON.fi and DexScreener, are labelled with their source and fetch time, and are cached for a few minutes so the free APIs aren't hammered. Where no trustworthy public feed exists — Fragment username prices, collectible floors — TONScope says so and links you to the source instead of inventing a number. The tools run entirely on your device.</p>
+  </div>
+
+  <footer>
+    <div style="font-weight:700;margin-bottom:6px;">More from Bangees</div>
+    <nav style="font-size:14.5px;line-height:2;"><a href="https://iambangees.github.io/agent-roll-call/" style="color:#cfe0ff;text-decoration:none;">Agent Roll Call</a> · <a href="https://iambangees.github.io/name-atlas/" style="color:#cfe0ff;text-decoration:none;">Name Atlas</a> · <a href="https://iambangees.github.io/naira-lens/" style="color:#cfe0ff;text-decoration:none;">Naira Lens</a> · <a href="https://iambangees.github.io/aeris/" style="color:#cfe0ff;text-decoration:none;">Aeris</a> · <a href="https://iambangees.github.io/memelab/" style="color:#cfe0ff;text-decoration:none;">MemeLab</a> · <a href="https://iambangees.github.io/vidgrab/" style="color:#cfe0ff;text-decoration:none;">VidGrab</a> · <a href="https://iambangees.github.io/pic-to-draw/" style="color:#cfe0ff;text-decoration:none;">PicToDraw</a> · <a href="https://iambangees.github.io/text-lens/" style="color:#cfe0ff;text-decoration:none;">Text Lens</a> · <a href="https://iambangees.github.io/agent-cards/" style="color:#cfe0ff;text-decoration:none;">Agent Cards</a> · <a href="https://iambangees.github.io/claim-checker/" style="color:#cfe0ff;text-decoration:none;">Claim Checker</a> · <a href="https://iambangees.github.io/bet-diary/" style="color:#cfe0ff;text-decoration:none;">Bet Diary</a> · <a href="https://iambangees.github.io/qr-maker/" style="color:#cfe0ff;text-decoration:none;">QR Maker</a> · <a href="https://iambangees.github.io/scan-to-3d/" style="color:#cfe0ff;text-decoration:none;">Scan to 3D</a> · <a href="https://iambangees.github.io/share-fly/" style="color:#cfe0ff;text-decoration:none;">Share Fly</a> · <a href="https://iambangees.github.io/in-game-me/" style="color:#cfe0ff;text-decoration:none;">In-Game-Me</a> · <a href="https://iambangees.github.io/certified-signee/" style="color:#cfe0ff;text-decoration:none;">Certified Signee</a> · <a href="https://iambangees.github.io/show-picker/" style="color:#cfe0ff;text-decoration:none;">Show Picker</a> · <a href="https://iambangees.github.io/beat-lab/" style="color:#cfe0ff;text-decoration:none;">Beat Lab</a> · <a href="https://iambangees.github.io/pipe-dash/" style="color:#cfe0ff;text-decoration:none;">Pipe Dash</a> · <a href="https://iambangees.github.io/trend-lab/" style="color:#cfe0ff;text-decoration:none;">TrendLab</a> · <a href="https://iambangees.github.io/bangees-services/" style="color:#cfe0ff;text-decoration:none;">Bangees Services</a> · <a href="https://discaro.vercel.app" style="color:#cfe0ff;text-decoration:none;">Discaro</a></nav>
+  </footer>
+</div>
+<script src="helpers.js"></script>
+<script src="app.js"></script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
+</script>
+</body>
+</html>
