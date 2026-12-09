@@ -11,11 +11,19 @@ var tonUsdRate = null; // filled by the dashboard load, reused by the nano tool
 
 /* ---------- tabs ---------- */
 var TABS = ["dashboard", "tracker", "usernames", "tools", "learn"];
+var currentTab = "dashboard";
+var tabHistory = [];  // previously visited tabs — drives Telegram's BackButton
+var onTabNav = null;  // the Mini App layer hooks this to sync the BackButton
+function showTab(name, isBack) {
+  if (name === currentTab) return;
+  if (!isBack) tabHistory.push(currentTab);
+  currentTab = name;
+  document.querySelectorAll(".tabbtn").forEach(function (x) { x.classList.toggle("on", x.dataset.tab === name); });
+  TABS.forEach(function (t) { $("tab-" + t).style.display = (t === name) ? "" : "none"; });
+  if (onTabNav) onTabNav();
+}
 document.querySelectorAll(".tabbtn").forEach(function (b) {
-  b.addEventListener("click", function () {
-    document.querySelectorAll(".tabbtn").forEach(function (x) { x.classList.toggle("on", x === b); });
-    TABS.forEach(function (t) { $("tab-" + t).style.display = (t === b.dataset.tab) ? "" : "none"; });
-  });
+  b.addEventListener("click", function () { showTab(b.dataset.tab, false); });
 });
 
 /* ---------- shared bits ---------- */
@@ -401,3 +409,60 @@ document.querySelectorAll(".guide .ghead").forEach(function (btn) {
     body.style.display = body.style.display === "block" ? "none" : "block";
   });
 });
+
+/* ================= TELEGRAM MINI APP =================
+   When TONScope is opened inside Telegram (via @TONScopeBot), Telegram
+   injects window.Telegram.WebApp carrying signed initData. We use it only
+   to match Telegram's theme, greet the user by first name, and drive the
+   native BackButton. NOTE: initDataUnsafe.user is COSMETIC ONLY — without
+   a backend verifying the initData signature, that identity is unverified,
+   so nothing in this app ever acts on it (see "About the data"). When the
+   page runs in a normal browser, Telegram is absent (or initData is empty)
+   and nothing below runs — behaviour is exactly as before. */
+(function initTelegram() {
+  var wa = (window.Telegram && window.Telegram.WebApp) || null;
+  if (!wa || !wa.initData) { window.__tonscope.tgActive = false; return; }
+  window.__tonscope.tgActive = true;
+  document.body.classList.add("telegram");
+  document.body.dataset.tg = "1";
+  try { wa.ready(); } catch (e) {}
+  try { wa.expand(); } catch (e) {}
+
+  function applyTheme() {
+    var tp = wa.themeParams || {};
+    var root = document.documentElement.style;
+    if (tp.bg_color) root.setProperty("--bg", tp.bg_color);
+    if (tp.secondary_bg_color) root.setProperty("--card", tp.secondary_bg_color);
+    if (tp.text_color) root.setProperty("--text", tp.text_color);
+    if (tp.hint_color) root.setProperty("--muted", tp.hint_color);
+    if (tp.link_color) root.setProperty("--acc", tp.link_color);
+    if (tp.button_color) root.setProperty("--acc2", tp.button_color);
+    try { if (tp.bg_color && wa.setHeaderColor) wa.setHeaderColor(tp.bg_color); } catch (e) {}
+    try { if (tp.bg_color && wa.setBackgroundColor) wa.setBackgroundColor(tp.bg_color); } catch (e) {}
+  }
+  applyTheme();
+  if (wa.onEvent) wa.onEvent("themeChanged", applyTheme);
+
+  // Greeting chip — display-only, unverified identity (see note above).
+  var user = (wa.initDataUnsafe && wa.initDataUnsafe.user) || null;
+  if (user && user.first_name) {
+    var chip = $("tgGreeting");
+    chip.textContent = "👋 Hi, " + user.first_name + " — you're in the TONScope Mini App";
+    chip.style.display = "block";
+  }
+
+  // Telegram's BackButton walks back through the tabs the user visited.
+  function syncBackButton() {
+    if (!wa.BackButton) return;
+    if (tabHistory.length) wa.BackButton.show(); else wa.BackButton.hide();
+  }
+  if (wa.BackButton) {
+    wa.BackButton.onClick(function () {
+      var prev = tabHistory.pop();
+      if (prev) showTab(prev, true);
+      syncBackButton();
+    });
+    onTabNav = syncBackButton;
+    syncBackButton();
+  }
+})();

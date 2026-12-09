@@ -12,6 +12,7 @@
 <meta property="og:title" content="TONScope">
 <meta property="og:description" content="Explore the Telegram & TON ecosystem — live data, username ideas, tools and guides.">
 <meta property="og:image" content="banner.png">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root { --bg:#0e1621; --card:#17212b; --line:#242f3d; --text:#ffffff; --muted:#7f91a4; --acc:#2AABEE; --acc2:#229ED9; --good:#4caf7d; --bad:#e05d5d; }
   * { box-sizing: border-box; }
@@ -73,12 +74,15 @@
   .guide button.ghead { width:100%; text-align:left; background:var(--bg); color:var(--text); border-radius:0; padding:15px 16px; font-size:16px; }
   .guide .gbody { display:none; padding:4px 16px 14px; }
   .guide .gbody p { color:#c9d6e2; font-size:14.5px; line-height:1.65; }
+  .greet { display:none; font-size:13.5px; font-weight:700; padding:5px 12px; border-radius:99px; background:var(--card); border:1px solid var(--line); color:var(--text); margin:0 0 14px; width:fit-content; }
   footer { margin-top:36px; border-top:1px solid var(--line); padding-top:18px; }
+  body.telegram footer { display:none; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>TON<span class="scope">Scope</span></h1>
+  <div class="greet" id="tgGreeting"></div>
   <p class="tag">Explore the Telegram &amp; TON ecosystem. Live prices and tokens, username ideas, practical tools and plain-English guides — right in your browser, no keys and no sign-up.</p>
 
   <div class="tabs">
@@ -277,7 +281,7 @@
 
   <div class="card">
     <h2>About the data</h2>
-    <p class="note">TONScope is a static page — there is no server and nothing you type here is sent anywhere except the public price APIs named on each card. Live numbers come from TonAPI, CoinGecko, STON.fi and DexScreener, are labelled with their source and fetch time, and are cached for a few minutes so the free APIs aren't hammered. Where no trustworthy public feed exists — Fragment username prices, collectible floors — TONScope says so and links you to the source instead of inventing a number. The tools run entirely on your device.</p>
+    <p class="note">TONScope is a static page — there is no server and nothing you type here is sent anywhere except the public price APIs named on each card. Live numbers come from TonAPI, CoinGecko, STON.fi and DexScreener, are labelled with their source and fetch time, and are cached for a few minutes so the free APIs aren't hammered. Where no trustworthy public feed exists — Fragment username prices, collectible floors — TONScope says so and links you to the source instead of inventing a number. The tools run entirely on your device. Inside Telegram, TONScope also runs as a Mini App: Telegram may pass your first name, which is shown as a greeting only — that identity is display-only and unverified (there is no backend to verify it against), and TONScope never acts on it.</p>
   </div>
 
   <footer>
