@@ -3,6 +3,8 @@
    are labelled with source + fetch time. Tools run entirely on-device. */
 "use strict";
 var H = window.TonHelpers;
+var I = window.TonIcons;
+if (I) I.hydrate(document);
 var $ = function (id) { return document.getElementById(id); };
 window.__tonscope = { helpers: H };
 
@@ -44,9 +46,13 @@ function hhmm(ts) {
 }
 function copyBtn(text) {
   var b = document.createElement("button");
-  b.type = "button"; b.className = "ghost small"; b.textContent = "Copy";
+  b.type = "button"; b.className = "ghost small";
+  b.innerHTML = I.icon("copy", 15) + "Copy";
   b.addEventListener("click", function () {
-    function done() { b.textContent = "Copied ✓"; setTimeout(function () { b.textContent = "Copy"; }, 1400); }
+    function done() {
+      b.innerHTML = I.icon("check", 15) + "Copied";
+      setTimeout(function () { b.innerHTML = I.icon("copy", 15) + "Copy"; }, 1400);
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
     else done();
   });
@@ -66,7 +72,7 @@ function outRow(label, value) {
 var DASH_TTL = 5 * 60 * 1000;
 function setDiff(id, n) {
   var el = $(id);
-  el.textContent = H.formatDiff(n);
+  el.innerHTML = (n == null ? "" : I.icon(n >= 0 ? "trendUp" : "trendDown", 17)) + esc(H.formatDiff(n));
   el.className = "v " + (n == null ? "" : n >= 0 ? "up" : "down");
 }
 function drawChart(prices) {
@@ -165,7 +171,7 @@ function renderTokens(filter) {
     box.appendChild(row);
     shown++;
   });
-  if (!shown) box.innerHTML = '<p class="status">No tokens match that search.</p>';
+  if (!shown) box.innerHTML = '<div class="empty">' + I.icon("inbox", 30) + "<span>No tokens match that search.</span></div>";
 }
 function loadTracker() {
   var now = Date.now();
@@ -225,7 +231,7 @@ fetchJson("https://api.dexscreener.com/latest/dex/tokens/" + WATCHLIST.join(",")
     row.appendChild(img); row.appendChild(mid); row.appendChild(pr);
     box.appendChild(row);
   });
-  if (!any) box.innerHTML = '<p class="status">DexScreener returned nothing usable for the watchlist just now.</p>';
+  if (!any) box.innerHTML = '<div class="empty">' + I.icon("inbox", 30) + "<span>DexScreener returned nothing usable for the watchlist just now.</span></div>";
 }).catch(function () {
   $("dexRows").innerHTML = '<p class="status">DexScreener didn\'t answer just now — the watchlist will be back on the next load.</p>';
 });
@@ -237,15 +243,15 @@ function ideaRow(item) {
   var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = "@" + item.name;
   var chip = document.createElement("span");
   chip.className = "chip" + (item.score >= 80 ? " hot" : "");
-  chip.textContent = item.score + " / 100";
+  chip.innerHTML = (item.score >= 80 ? I.icon("star", 13) : "") + item.score + " / 100";
   var frag = document.createElement("a");
   frag.href = "https://fragment.com/username/" + encodeURIComponent(item.name);
-  frag.target = "_blank"; frag.rel = "noopener"; frag.textContent = "Check on Fragment";
+  frag.target = "_blank"; frag.rel = "noopener"; frag.innerHTML = "Check on Fragment" + I.icon("arrowUpRight", 13);
   var tme = document.createElement("a");
   tme.href = "https://t.me/" + encodeURIComponent(item.name);
-  tme.target = "_blank"; tme.rel = "noopener"; tme.textContent = "Open t.me";
+  tme.target = "_blank"; tme.rel = "noopener"; tme.innerHTML = I.icon("telegram", 14) + "Open t.me";
   var analyse = document.createElement("button");
-  analyse.type = "button"; analyse.className = "ghost small"; analyse.textContent = "Analyse";
+  analyse.type = "button"; analyse.className = "ghost small"; analyse.innerHTML = I.icon("scanSearch", 15) + "Analyse";
   analyse.addEventListener("click", function () {
     $("anaInput").value = item.name;
     renderAnalysis(item.name);
@@ -259,7 +265,7 @@ function doGenerate() {
   box.innerHTML = "";
   var ideas = H.generateUsernames($("genKeyword").value, $("genStyle").value);
   if (!ideas.length) {
-    box.innerHTML = '<p class="status">No valid ideas from that keyword — try a word with at least 2 letters.</p>';
+    box.innerHTML = '<div class="empty">' + I.icon("wand", 30) + "<span>No valid ideas from that keyword — try a word with at least 2 letters.</span></div>";
     return;
   }
   ideas.forEach(function (i) { box.appendChild(ideaRow(i)); });
@@ -274,9 +280,9 @@ function renderAnalysis(name) {
   var head = document.createElement("div");
   head.innerHTML = '<div class="score" style="font-size:30px;font-weight:800;margin-top:12px">' + r.score +
     ' <small style="font-size:14px;color:var(--muted);font-weight:600">/ 100 — ' + esc(r.verdict) + "</small></div>" +
-    '<p class="status">' + (r.valid
-      ? "✓ Fits Telegram's username format."
-      : "✗ Doesn't fit Telegram's username format — see the format checker in Tools.") + "</p>";
+    '<p class="status" style="display:flex;align-items:center;gap:7px">' + (r.valid
+      ? '<span class="up">' + I.icon("check", 16) + "</span>Fits Telegram's username format."
+      : '<span class="down">' + I.icon("x", 16) + "</span>Doesn't fit Telegram's username format — see the format checker in Tools.") + "</p>";
   box.appendChild(head);
   var pts = document.createElement("div");
   pts.className = "pts";
@@ -295,8 +301,8 @@ function renderAnalysis(name) {
   links.className = "row";
   var frag = document.createElement("a");
   frag.href = "https://fragment.com/username/" + encodeURIComponent(name);
-  frag.target = "_blank"; frag.rel = "noopener"; frag.textContent = "Check on Fragment →";
-  frag.style.cssText = "color:var(--acc);font-weight:600;text-decoration:none";
+  frag.target = "_blank"; frag.rel = "noopener"; frag.innerHTML = "Check on Fragment" + I.icon("arrowUpRight", 14);
+  frag.style.cssText = "color:var(--acc);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px;padding:9px 2px";
   links.appendChild(frag);
   box.appendChild(links);
 }
@@ -394,7 +400,7 @@ function renderFmt() {
     row.className = "rule";
     var mark = document.createElement("span");
     mark.className = "mark " + (c.ok ? "up" : "down");
-    mark.textContent = c.ok ? "✓" : "✗";
+    mark.innerHTML = I.icon(c.ok ? "check" : "x", 14);
     var lab = document.createElement("span"); lab.textContent = c.rule;
     row.appendChild(mark); row.appendChild(lab);
     out.appendChild(row);
@@ -406,7 +412,10 @@ $("fmtInput").addEventListener("input", renderFmt);
 document.querySelectorAll(".guide .ghead").forEach(function (btn) {
   btn.addEventListener("click", function () {
     var body = btn.parentElement.querySelector(".gbody");
-    body.style.display = body.style.display === "block" ? "none" : "block";
+    var open = body.style.display !== "block";
+    body.style.display = open ? "block" : "none";
+    btn.parentElement.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
   });
 });
 
@@ -447,8 +456,9 @@ document.querySelectorAll(".guide .ghead").forEach(function (btn) {
   var user = (wa.initDataUnsafe && wa.initDataUnsafe.user) || null;
   if (user && user.first_name) {
     var chip = $("tgGreeting");
-    chip.textContent = "👋 Hi, " + user.first_name + " — you're in the TONScope Mini App";
-    chip.style.display = "block";
+    chip.innerHTML = I.icon("telegram", 16) + "<span>Hi, " + esc(user.first_name) +
+      " — you're in the TONScope Mini App</span>";
+    chip.style.display = "inline-flex";
   }
 
   // Telegram's BackButton walks back through the tabs the user visited.
