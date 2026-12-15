@@ -119,6 +119,35 @@ const ZERO_FRIENDLY = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
   });
   log('learn guide opens with real content', guideVisible === true);
 
+  /* ---------- icons: custom SVG everywhere, zero emoji UI ---------- */
+  await page.click('.tabbtn[data-tab="dashboard"]');
+  await sleep(300);
+  const iconStats = await page.evaluate(() => ({
+    svgs: document.querySelectorAll('svg.ic').length,
+    tabIcons: document.querySelectorAll('.tabbtn svg.ic').length,
+    brand: !!document.querySelector('.brand-tile svg.ic'),
+    headingIcons: document.querySelectorAll('.hicon svg.ic').length,
+  }));
+  log('icons: 40+ custom SVGs rendered', iconStats.svgs >= 40, JSON.stringify(iconStats));
+  log('icons: all 5 tabs iconed + brand tile + heading tiles',
+    iconStats.tabIcons === 5 && iconStats.brand && iconStats.headingIcons >= 12, JSON.stringify(iconStats));
+  const emojiScan = await page.evaluate(() => {
+    const re = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2713\u2717]/u;
+    const texts = [document.body.innerText];
+    document.querySelectorAll('[placeholder]').forEach(e => texts.push(e.placeholder));
+    document.querySelectorAll('[aria-label]').forEach(e => texts.push(e.getAttribute('aria-label')));
+    return texts.filter(t => re.test(t)).map(t => t.slice(0, 60));
+  });
+  log('icons: zero emoji in DOM text/placeholders/aria', emojiScan.length === 0, emojiScan.join(' | '));
+  await page.setViewport({ width: 360, height: 740, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await sleep(400);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  log('no horizontal overflow at 360px', overflow <= 0, 'overflow=' + overflow);
+  await page.screenshot({ path: __dirname + '/test-screenshot-mobile.png' });
+  await page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 1 });
+  await sleep(400);
+  await page.screenshot({ path: __dirname + '/test-screenshot-desktop.png' });
+
   log('no page errors across the whole run', errors.length === 0, errors.join(' | '));
   await page.screenshot({ path: __dirname + '/test-dashboard.png' });
 

@@ -1,8 +1,8 @@
 /* TONScope service worker — network-first so updates land immediately;
    cache is only an offline fallback. API responses are never cached here
    (the page caches price data itself, briefly, with visible timestamps). */
-var CACHE = "tonscope-v7";
-var CORE = ["./", "./index.html", "./app.js", "./helpers.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+var CACHE = "tonscope-v8";
+var CORE = ["./", "./index.html", "./app.js", "./helpers.js", "./icons.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));

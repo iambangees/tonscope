@@ -145,5 +145,27 @@ H.cacheSet(store, "k", { a: 1 }, 1000);
 eq("cache hit within TTL", JSON.stringify(H.cacheGet(store, "k", 5000, 2000)), JSON.stringify({ a: 1 }));
 eq("cache miss after TTL", H.cacheGet(store, "k", 5000, 99999), null);
 
+/* --- icon registry: custom SVG system, zero emoji UI --- */
+const I = require("./site/icons.js");
+const fs = require("fs");
+const iconNames = Object.keys(I.ICONS);
+ok("icons: registry has 30+ icons (got " + iconNames.length + ")", iconNames.length >= 30);
+ok("icons: telescope brand + telegram brand present", !!I.ICONS.telescope && !!I.ICONS.telegram);
+const EMOJI = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2713\u2717]/u;
+ok("icons: no emoji in registry markup", !iconNames.some(n => EMOJI.test(I.ICONS[n])));
+ok("icons: icon() renders svg system output", /^<svg class="ic" width="18"/.test(I.icon("chart", 18)));
+eq("icons: unknown name renders empty", I.icon("nope-not-real", 18), "");
+const html = fs.readFileSync(__dirname + "/site/index.html", "utf8");
+const appJs = fs.readFileSync(__dirname + "/site/app.js", "utf8");
+ok("icons: no emoji in index.html", !EMOJI.test(html));
+ok("icons: no emoji in app.js", !EMOJI.test(appJs));
+const used = new Set();
+for (const m of html.matchAll(/data-icon="([A-Za-z]+)"/g)) used.add(m[1]);
+for (const m of appJs.matchAll(/I\.icon\("([A-Za-z]+)"/g)) used.add(m[1]);
+const missing = [...used].filter(n => !I.ICONS[n]);
+ok("icons: every used icon is registered" + (missing.length ? " (missing " + missing + ")" : ""), missing.length === 0);
+ok("icons: html hydrates 40+ icon slots (got " + (html.match(/data-icon=/g) || []).length + ")",
+  (html.match(/data-icon=/g) || []).length >= 40);
+
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
